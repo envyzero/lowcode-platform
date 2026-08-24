@@ -1,0 +1,17 @@
+import mysql.connector
+conn = mysql.connector.connect(host='localhost', user='root', password='root', database='lowcode_platform', charset='utf8mb4')
+cursor = conn.cursor()
+cursor.execute("SELECT COUNT(*) FROM sys_user")
+print('before insert, user count:', cursor.fetchone()[0])
+cursor.execute("""
+INSERT INTO sys_user (id, username, password, nickname, status, deleted, create_time, update_time)
+VALUES (1, 'admin', '$2a$10$7JB720yubVSZvUI0rEqK/.VqGOZTH.ulu33dHOiBE8ByOhJIrdAu2', '系统管理员', 1, 0, NOW(), NOW())
+""")
+print('inserted, rowcount:', cursor.rowcount)
+conn.commit()
+cursor.execute("SELECT COUNT(*) FROM sys_user")
+print('after commit, user count:', cursor.fetchone()[0])
+cursor.execute("SELECT id, username, nickname, deleted FROM sys_user WHERE username = 'admin'")
+print('admin:', cursor.fetchall())
+cursor.close()
+conn.close()

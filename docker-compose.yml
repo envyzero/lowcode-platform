@@ -1,0 +1,41 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: lowcode-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: lowcode_platform
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backend/src/main/resources/db:/docker-entrypoint-initdb.d
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+
+  redis:
+    image: redis:7
+    container_name: lowcode-redis
+    ports:
+      - "6379:6379"
+
+  backend:
+    image: eclipse-temurin:17-jre
+    container_name: lowcode-backend
+    depends_on:
+      - mysql
+      - redis
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/lowcode_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATA_REDIS_HOST: redis
+      LOWCODE_JWT_SECRET: change-me-in-prod
+    volumes:
+      - ./backend/target/lowcode-platform-1.0.0.jar:/app/app.jar
+    working_dir: /app
+    command: ["java", "-jar", "app.jar"]
+
+volumes:
+  mysql-data:

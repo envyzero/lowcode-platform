@@ -1,0 +1,25 @@
+# Backend
+backend/target/
+backend/*.iml
+backend/.idea/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/logs/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+frontend/.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Sensitive config (use environment variables in production)
+backend/src/main/resources/application-dev.yml

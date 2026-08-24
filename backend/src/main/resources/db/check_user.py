@@ -1,0 +1,11 @@
+import mysql.connector
+conn = mysql.connector.connect(host='localhost', user='root', password='root', database='lowcode_platform', charset='utf8mb4')
+cursor = conn.cursor()
+cursor.execute("SELECT id, username, nickname, deleted FROM sys_user WHERE username = 'admin'")
+print('admin:', cursor.fetchall())
+cursor.execute('SELECT COUNT(*) FROM sys_user')
+print('total users:', cursor.fetchone()[0])
+cursor.execute("SELECT id, username, nickname, deleted FROM sys_user")
+print('all users:', cursor.fetchall())
+cursor.close()
+conn.close()

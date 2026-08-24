@@ -1,0 +1,51 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: lowcode-platform
+  datasource:
+    url: jdbc:mysql://localhost:3306/lowcode_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 3000ms
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+      id-type: assign_id
+
+# 自定义配置
+lowcode:
+  jwt:
+    secret: ${LOWCODE_JWT_SECRET:lowcode-platform-dev-secret-key-please-override-in-prod}
+    access-token-ttl-minutes: 30
+    refresh-token-ttl-days: 7
+  gen:
+    # 语义分析引擎：auto=LLM优先降级 | llm=仅LLM | rule=仅规则
+    analyzer: auto
+    ollama:
+      url: http://localhost:11434
+      model: qwen2.5:3b
+
+# Flowable 工作流引擎配置
+flowable:
+  database-schema-update: true
+  async-executor-activate: false
+  history-level: audit
+  check-process-definitions: true

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://flowable.org/bpmn">
+  <process id="leaveProcess" name="请假审批流程" isExecutable="true">
+
+    <!-- 开始：员工提交请假单 -->
+    <startEvent id="startEvent" name="提交请假"/>
+    <sequenceFlow id="f1" sourceRef="startEvent" targetRef="applyTask"/>
+
+    <!-- 申请人填写请假单 -->
+    <userTask id="applyTask" name="填写请假单" flowable:assignee="${applyUser}"/>
+    <sequenceFlow id="f2" sourceRef="applyTask" targetRef="managerApproval"/>
+
+    <!-- 部门经理审批（审批人由提交时通过变量指定） -->
+    <userTask id="managerApproval" name="部门经理审批" flowable:assignee="${manager}"/>
+
+    <!-- 经理通过 → 人事会签；驳回 → 流程结束（驳回） -->
+    <sequenceFlow id="f3" sourceRef="managerApproval" targetRef="exclusiveManager">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f4" sourceRef="managerApproval" targetRef="rejectedEnd">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == false}]]></conditionExpression>
+    </sequenceFlow>
+
+    <!-- 人事会签：并行多实例，hrUsers 列表中每人一个任务，全部完成才继续 -->
+    <userTask id="hrCountersign" name="人事会签" flowable:assignee="${assignee}">
+      <multiInstanceLoopCharacteristics isSequential="false"
+                                        flowable:collection="${hrUsers}"
+                                        flowable:elementVariable="assignee">
+        <completionCondition>${nrOfCompletedInstances == nrOfInstances}</completionCondition>
+      </multiInstanceLoopCharacteristics>
+    </userTask>
+
+    <!-- 会签汇聚后判断：有人驳回 → 退回申请人重填；全部通过 → 结束 -->
+    <exclusiveGateway id="exclusiveManager" name="经理审批判断"/>
+    <sequenceFlow id="f5" sourceRef="exclusiveManager" targetRef="hrCountersign"/>
+    <exclusiveGateway id="countersignCheck" name="会签结果判断"/>
+    <sequenceFlow id="f6" sourceRef="hrCountersign" targetRef="countersignCheck"/>
+    <sequenceFlow id="f7" sourceRef="countersignCheck" targetRef="endEvent">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${rejected != true}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f8" sourceRef="countersignCheck" targetRef="applyTask">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${rejected == true}]]></conditionExpression>
+    </sequenceFlow>
+
+    <endEvent id="endEvent" name="流程结束"/>
+    <endEvent id="rejectedEnd" name="申请驳回"/>
+  </process>
+</definitions>

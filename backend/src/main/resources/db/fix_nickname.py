@@ -1,0 +1,10 @@
+import mysql.connector
+conn = mysql.connector.connect(host='localhost', user='root', password='root', database='lowcode_platform', charset='utf8mb4')
+cursor = conn.cursor()
+cursor.execute("UPDATE sys_user SET nickname = '系统管理员' WHERE username = 'admin'")
+print('updated rows:', cursor.rowcount)
+conn.commit()
+cursor.execute("SELECT id, username, nickname FROM sys_user WHERE username = 'admin'")
+print('admin:', cursor.fetchall())
+cursor.close()
+conn.close()
